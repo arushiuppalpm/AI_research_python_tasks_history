@@ -5,21 +5,26 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 from .dashboard_analytics import dashboard_payload
+from .dashboard_cache import DashboardPayloadCache, compact_payload
 from .scraper_store import ScrapeStore
 
 
 class DashboardAPI:
     """Load dashboard data and serve JSON responses."""
 
-    def __init__(self, store: ScrapeStore, static_root: str | Path | None = None) -> None:
+    def __init__(self, store: ScrapeStore, static_root: str | Path | None = None, cache_ttl: int = 15) -> None:
         self.store = store
         self.static_root = Path(static_root) if static_root else Path(__file__).parent / "static"
+        self.cache = DashboardPayloadCache(ttl_seconds=cache_ttl)
 
-    def payload(self) -> dict[str, object]:
+    def _build_payload(self) -> dict[str, object]:
         pages = self.store.list_pages()
         data = dashboard_payload(pages)
         data["summary"] = self.store.load_summary()
-        return data
+        return compact_payload(data)
+
+    def payload(self) -> dict[str, object]:
+        return self.cache.get(self._build_payload)
 
     def search(self, term: str) -> list[dict[str, object]]:
         needle = term.lower().strip()
