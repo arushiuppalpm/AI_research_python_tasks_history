@@ -35,6 +35,16 @@ class ScrapedLink:
             "metadata": dict(self.metadata),
         }
 
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "ScrapedLink":
+        return cls(
+            url=data["url"],
+            text=data.get("text", ""),
+            source_url=data.get("source_url", ""),
+            depth=int(data.get("depth", 0)),
+            metadata=dict(data.get("metadata", {})),
+        )
+
 
 @dataclass(frozen=True, slots=True)
 class ScrapedPage:
@@ -77,7 +87,7 @@ class ScrapedPage:
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "ScrapedPage":
         fetched_at = data.get("fetched_at")
-        links = tuple(ScrapedLink(**link) for link in data.get("links", []))
+        links = tuple(ScrapedLink.from_dict(link) for link in data.get("links", []))
         return cls(
             url=data["url"],
             title=data.get("title", ""),
