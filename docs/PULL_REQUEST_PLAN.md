@@ -9,6 +9,7 @@ These local branches are ready to push and open as real GitHub pull requests.
 | `feature/task-import-export` | Expand import and export utilities | Adds JSON-friendly task movement helpers. |
 | `feature/workflow-automation-rules` | Add workflow automation rules | Adds helpers for blocked, active, and completed workflow movement. |
 | `feature/calendar-planning-view` | Add calendar planning view | Adds week planning helpers for upcoming tasks. |
+| `feature/june-web-scraping-dashboard` | Add web scraping dashboard | Adds scraper backend, dashboard API, frontend charts, tests, docs, safety, and performance updates. |
 
 ## How To Open Them
 
